@@ -1,14 +1,15 @@
 # Known limitations
 
-What USS and Weave UI can't do, what is only emulated, and what hasn't been verified. The development repository's
-decision records (`docs/decisions/0001`-`0010`) have the evidence behind each point.
+This page lists what USS and Weave UI can't do, what is only emulated, and what hasn't been verified yet. If you
+want the evidence behind a point, it's in the development repository's decision records (`docs/decisions`).
 
 ## Unity versions and platforms
 
-- **Minimum is Unity 6000.3.** Only 6000.4.0f1 has been run (Windows, Mono editor). 6000.3 has the same stylesheet
-  importer as 6000.4 and every API the package uses, but it hasn't been run either.
-- **6000.0-6000.2 aren't supported.** This was found by reading Unity's C# source (UnityCsReference); no editor was
-  run. The results:
+- **The minimum is Unity 6000.3.** The package's EditMode tests pass on 6000.3.30f1, 6000.4.0f1 and 6000.7.1f1
+  (Windows, Mono editor). The Basic Menu, Settings Menu and Shop samples were also clicked through in players built with
+  High managed stripping: Mono on 6000.3 and 6000.7, IL2CPP on 6000.4. Versions in between haven't been run.
+- **6000.0-6000.2 aren't supported.** This comes from reading Unity's C# source (UnityCsReference), not from running
+  those editors. What it showed:
 
   | Area | 6000.0-6000.2 | Effect on Weave UI |
   |---|---|---|
@@ -18,12 +19,13 @@ decision records (`docs/decisions/0001`-`0010`) have the evidence behind each po
   | Unity 6 APIs: `TabView`/`Tab`, `[UxmlElement]`/`[UxmlAttribute]`, `DataBinding`/`[CreateProperty]` (incl. bindable `enabledSelf`), `canGrabFocus`, `FindObjectsByType(FindObjectsSortMode)` | ✅ Present | Would compile |
   | Selector specificity | Plain integer score; 6000.4 uses a per-type struct (6000.3 still uses the integer) | No difference for Weave's selectors (no ids, fewer than 10 classes) |
 
-  Supporting 6000.0 would mean emitting `_xHH` aliases for these compound selectors too. They would then stop
-  previewing in UI Builder (decision 0001's rejected option b). 6000.3 is an LTS release, so the minimum was raised
-  instead.
-- **IL2CPP:** the interaction system's invokers were verified on IL2CPP for Windows x64 only (zero allocations per
-  click). Other AOT platforms are untested.
-- **Runtime cursors:** USS cursor keywords (`cursor: link`, ...) only work in the editor. Players need texture cursors.
+  Supporting 6000.0 would mean emitting `_xHH` aliases for those compound selectors as well, and then they would
+  stop previewing in UI Builder (the option decision 0001 rejected). Since 6000.3 is an LTS release, raising the
+  minimum was the better trade.
+- **IL2CPP:** the interaction system's invokers have been verified on IL2CPP for Windows x64 (Unity 6000.4), where a
+  click allocates nothing. No other AOT platform has been tested.
+- **Runtime cursors:** USS cursor keywords (`cursor: link`, ...) only work in the editor. In a player you need texture
+  cursors.
 
 ## Tailwind pipeline
 
@@ -32,8 +34,7 @@ decision records (`docs/decisions/0001`-`0010`) have the evidence behind each po
   put `tailwindcss` on your PATH.
 - **Tested with v4.3.3.** Other 4.x versions should work. The settings page warns about other major versions,
   because the generated input and the post-processor are v4-only.
-- **The native utilities need nothing extra.** Without the pipeline you get the native utility classes, which are
-  generated from your tokens inside Unity.
+- **You don't need the pipeline for the native utilities.** Those are generated from your tokens inside Unity.
 
 ## USS can't do these (the classes are dropped, with a warning)
 
@@ -51,7 +52,8 @@ dropped class you wrote yourself.
 
 ## Rewritten at build time (works, but not literally)
 
-The post-processor converts these, because the raw CSS would lose the stylesheet or break the panel:
+Some CSS would make Unity reject the stylesheet, or break the panel, if it were passed through untouched. The
+post-processor converts it instead:
 
 - `rem`/`em` become px (base 16, configurable).
 - `calc()` is folded to a value.
@@ -62,8 +64,8 @@ The post-processor converts these, because the raw CSS would lose the stylesheet
   `dir-rtl`. So does `flex-direction: row`.
 - `inset-*` is expanded.
 
-If you write USS by hand, avoid the raw forms. Unknown functions in a value break every later style update on that
-panel.
+If you write USS by hand, stay away from the raw forms. An unknown function in a value breaks every later style
+update on that panel.
 
 ## Emulated at runtime
 
@@ -96,26 +98,28 @@ panel.
 - **`change="Method"` handlers fire when the player changes a value,** or when code sets one directly. They don't
   fire when a data binding writes the model's value into the control (the first write when a screen appears, a
   revert, a load). Weave tells these apart by checking whether the control's bound `value` or `index` already equals
-  the source. A binding with a converter, where the two differ by type, still fires.
+  the source, after the binding's converters.
 - **Unity's own disabled styles** (for example a grey button background) can show through Weave's variants.
 - **Dropdown menus** open at the panel root, outside your screen, so their style in `controls.uss` is global.
-- **Tooltips** come from `ScreenHost`'s `TooltipController`. Elsewhere, create one yourself. The tooltip follows the
-  pointer target or the element that keyboard or gamepad focus moved to (clicks and `Focus()` from code don't show
-  one).
+- **Tooltips** come from `ScreenHost`'s `TooltipController`. Outside a `ScreenHost` you have to create one yourself.
+  A tooltip shows for the element under the pointer, or for the one that Tab, the arrow keys or a gamepad just moved
+  focus to. Clicking an element or calling `Focus()` from code doesn't show one.
 - **Long-press and value-changed handlers can't be bound to grids.**
-- **ColorPicker** keeps the value's alpha but has no alpha control. Its gradients use vertex colours, so in a linear
-  colour space project they are slightly off from true HSV.
-- **Typewriter** hides the untyped rest with `<alpha=#00>`. A `<color>` tag with its own alpha inside the untyped part
-  shows early, and with rich text off the line re-wraps as it types.
-- **InputPrompt** detects pads only with the Input System package (1.1+), from any button press. Without it, only key
-  and mouse presses switch the scheme; call `InputGlyphs.Report` for pads. Built-in text glyphs cover `submit`,
-  `cancel` and `menu`; add a glyph set for anything else.
-- **Context menus** have one level (no submenus).
+- **ColorPicker** hides its alpha bar until you set `show-alpha="true"`. The bar has no checkerboard behind it.
+- **Typewriter** lays out the whole line and hides the part it hasn't typed yet with `<alpha=#00>`. Two things follow
+  from that: a `<color>` tag that carries its own alpha will show early if it's in the hidden part, and with rich text
+  turned off there is no hidden part, so the line re-wraps as it types.
+- **InputPrompt** only notices gamepads if the Input System package (1.1 or newer) is installed; it switches on any
+  button press. Without the package, key and mouse presses still switch to keyboard glyphs, but you have to call
+  `InputGlyphs.Report` yourself for pads. The built-in text glyphs cover `submit`, `cancel` and `menu`. Any other
+  action shows its name until you add a glyph set.
+- **Context menus** have a single level. There are no submenus.
 
 ## Grid
 
-- **Dragging:** one pointer drag at a time. Near a scrolling grid's edge (`AutoScrollEdge`, 40 by default) the grid
-  under the item scrolls, faster closer to the edge (`AutoScrollSpeed`).
+- **Dragging:** only one pointer can drag at a time. When the dragged item is within `AutoScrollEdge` (40 by default)
+  of a scrolling grid's edge, the grid under it scrolls, and scrolls faster the closer it gets (`AutoScrollSpeed`,
+  600 per second at the very edge).
 - **Occupancy maps:** placed items aren't virtualised (slots are). Swapping an occupancy item with an item in a plain
   grid is rejected.
 - **Stale cells:** cells refresh when the grid refreshes or the item notifies a property change. Changing what an
@@ -134,34 +138,38 @@ panel.
 
 ## Right-to-left
 
-- **Direction is set for a whole host.** `dir-rtl` sits on the screen host's container. USS has no `:not()`, so a
-  `dir-ltr` class lower down doesn't undo it for its subtree. To keep a row left to right under `dir-rtl`, set its
-  direction inline (`style.flexDirection = FlexDirection.Row`), which isn't mirrored.
-- **Under `dir-rtl`, a logical class outranks a physical one on the same side.** For example, `ps-4` beats `pr-2` on
-  one element, because the mirror rules have two classes' specificity.
-- **Mirrors reset the other side to `initial`,** as CSS leaves it unset. `ps-4 pl-2` on one element loses the `pl-2`
-  under `dir-rtl`.
-- **Inline styles don't mirror** (`style.flexDirection = Row`, `style.paddingLeft`). `Ui.Row()` uses the `flex-row`
-  class for this reason.
-- **Not mirrored:** grid layouts (`grid-cols-*`), `WeaveGrid` slot order, slider fill direction, and dropdown menus
-  (they open at the panel root, outside the host).
-- **Text alignment:** plain labels keep Unity's left alignment; use `text-start`. Weave's field labels, text inputs,
-  titles, dialogs and tooltips align right under `dir-rtl`.
-- **Arabic shaping needs the advanced text generator,** a project setting (*Project Settings → UI Toolkit → Advanced
-  Text Generator*) plus `-unity-text-generator: advanced` in your own USS. Weave UI can't turn it on, because the
-  property logs an error while the setting is off. Without it, Arabic-script letters don't join and mixed-direction
-  text keeps its stored order.
-- **Locale direction** comes from a fixed list of right-to-left language codes, not `CultureInfo`, which IL2CPP
-  builds with invariant globalization report as left to right.
+- **Direction is set for a whole host.** `dir-rtl` sits on the screen host's container, and because USS has no
+  `:not()`, putting `dir-ltr` on something lower down doesn't undo it for that subtree. If you need one row to stay
+  left to right under `dir-rtl`, set its direction inline (`style.flexDirection = FlexDirection.Row`), which isn't
+  mirrored.
+- **Under `dir-rtl`, a logical class beats a physical one on the same side.** `ps-4` wins over `pr-2` on the same
+  element, for example, because the mirror rules have the specificity of two classes.
+- **Mirrors reset the other side to `initial`,** which is what CSS would do by leaving it unset. So `ps-4 pl-2` on one
+  element loses its `pl-2` under `dir-rtl`.
+- **Inline styles don't mirror** (`style.flexDirection = Row`, `style.paddingLeft`). This is why `Ui.Row()` uses the
+  `flex-row` class.
+- **Not mirrored:** grid layouts (`grid-cols-*`), `WeaveGrid` slot order, the colour picker's gradients, and dropdown
+  menus (they open at the panel root, outside the host).
+- **Text alignment:** plain labels keep Unity's left alignment, so use `text-start` on them. Under `dir-rtl` Weave
+  right-aligns field labels, the text inside text inputs and dropdowns, and titles, dialogs and tooltips.
+- **Arabic shaping needs the advanced text generator.** That is a project setting (*Project Settings → UI Toolkit →
+  Advanced Text Generator*) plus `-unity-text-generator: advanced` in your own USS. Weave UI can't turn it on for
+  you, because the property logs an error while the setting is off. Without it, Arabic-script letters don't join and
+  mixed-direction text stays in the order it was stored.
+- **Locale direction** comes from a fixed list of right-to-left language codes (and `-Arab`/`-Hebr` script tags).
+  It doesn't use `CultureInfo`, because IL2CPP builds with invariant globalization report every culture as left to
+  right.
 
 ## Localization
 
-- **Needs com.unity.localization 1.5 or newer,** detected by a version define. Without it, `Localize`,
-  `LocalizedText`/`LocalizedTitle`/`LocalizedButton` and locale-driven direction aren't compiled. Direction itself
-  works without the package.
-- **The builder uses separate names** (`LocalizedText`, not a `Text(LocalizedString)` overload). An overload would
-  make every assembly that calls `Text("...")` reference Unity.Localization.
-- **Dropdown choices and tab labels** aren't localized by Weave; bind them yourself.
+- **Needs com.unity.localization 1.5 or newer.** Weave detects the package with a version define. Without it,
+  `Localize`, `LocalizedText`, `LocalizedTitle`, `LocalizedButton` and the locale following aren't compiled at all.
+  Setting `Theme.Direction` yourself still works.
+- **Locale following needs Localization Settings.** If the project has the package but no Localization Settings
+  asset, `ScreenHost` leaves the direction alone.
+- **The builder uses separate names** (`LocalizedText`, rather than a `Text(LocalizedString)` overload). With an
+  overload, every assembly that calls `Text("...")` would have to reference Unity.Localization.
+- **Dropdown choices and tab labels** aren't localized by Weave. Bind them yourself.
 
 ## Skins
 
@@ -176,5 +184,11 @@ panel.
     one. Weave's controls override almost all of them.
   - Hover, Active and Focus can't be forced (UI Toolkit has no public way to), so the Live column shows them as you
     hover, press or Tab to its controls.
-- **Handler `link.xml`** covers methods named in UXML on screens, the view model types they declare, and `ViewModel`
-  subclasses. Handlers on some other object you bind yourself still need `[Preserve]`.
+- **Tokens JSON** covers colours, spacing, radii, font sizes and weights, breakpoints, durations and easings. Other
+  token types, such as shadows and typography composites, are skipped on import. A `cubicBezier` easing becomes the
+  nearest USS keyword.
+- **Handler `link.xml`:** the build step looks for the method names used in `click`, `change` and `drop` attributes
+  across the project's UXML, and keeps methods with those names on screens, on the view model types the screens
+  declare, and on `ViewModel` subclasses. Methods marked `[OnClick]` and the like are kept on any type. A method named
+  only in UXML on some other object you bind yourself still needs `[Preserve]`. So do the
+  handlers in a UXML file that isn't valid XML; the build logs a warning naming the file.

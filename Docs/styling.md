@@ -411,7 +411,8 @@ utilities are literal pixels.
 ### Using your own tokens
 
 1. Create a tokens asset with *Create → Weave UI → Design Tokens*, or fill one from a Tailwind v4 theme file with
-   **Import Tailwind theme…** in its inspector (see [Tailwind pipeline](tailwind-pipeline.md)).
+   **Import Tailwind theme…** in its inspector (see [Tailwind pipeline](tailwind-pipeline.md)), or from a design tool
+   with **Import tokens JSON…** (see [Design tokens JSON](editor-tools.md#design-tokens-json)).
 2. Edit the values, then press **Generate USS** in the inspector. It writes `tokens.uss` and `utilities.uss` into the
    asset's generated folder and imports them. Files that haven't changed are left alone.
 3. Regenerate after every token change. Generation doesn't run automatically.

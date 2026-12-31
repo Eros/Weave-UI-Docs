@@ -161,13 +161,16 @@ The name must match exactly one method on the class where it is found. Overloads
 
 ### UXML handlers in player builds
 
-Managed code stripping removes methods that nothing references. The handler attributes derive from Unity's
-`PreserveAttribute`, so methods marked with them are always kept. Methods named only in UXML are kept by a build step:
-it reads the `click`, `change` and `drop` names from every UXML file in the project and gives the linker a `link.xml`
-for the methods with those names. You don't need `[Preserve]`.
+Managed code stripping removes methods that nothing references, so a build step gives the linker a `link.xml` that keeps
+your handlers. It covers:
 
-The generated `link.xml` covers screens, the view model types they declare, and `ViewModel` subclasses. A handler on
-some other object that you bind yourself still needs `[Preserve]` (namespace `UnityEngine.Scripting`):
+- **Methods marked with a handler attribute,** such as `[OnClick]`, on any type.
+- **Methods named only in UXML.** The build step reads the `click`, `change` and `drop` names from every UXML file in the
+  project, and keeps the methods with those names on screens, the view model types they declare, and `ViewModel`
+  subclasses.
+
+You don't need `[Preserve]` for any of these. A method named only in UXML on some other object that you bind yourself
+still needs it (namespace `UnityEngine.Scripting`):
 
 ```csharp
 using UnityEngine.Scripting;

@@ -22,7 +22,7 @@ Under `dir-rtl`:
   `border-s-*` and `border-e-*`.
 - `flex-row` runs right to left, as CSS does for `dir="rtl"`, and so does the builder's `Row()`.
 - The controls mirror. Fields put their label on the right, and field labels, text inputs, titles, dialogs and tooltips
-  align right.
+  align right. Horizontal sliders fill from the right.
 
 ### Logical and physical classes
 
@@ -140,6 +140,7 @@ IDisposable follow = WeaveLocalization.FollowLocale(theme);
 - **Direction is set for a whole host.** A `dir-ltr` class lower down doesn't undo `dir-rtl` for its subtree. To keep a
   row left to right, set its direction inline (`style.flexDirection = FlexDirection.Row`), which isn't mirrored.
 - **Inline styles don't mirror,** such as `style.flexDirection` or `style.paddingLeft`.
-- **Not mirrored:** grid layouts (`grid-cols-*`), `WeaveGrid` slot order, slider fill direction, and dropdown menus.
+- **Not mirrored:** grid layouts (`grid-cols-*`), `WeaveGrid` slot order, the colour picker's gradients, and dropdown
+  menus.
 
 See [Known limitations](known-limitations.md#right-to-left) for the full list.
