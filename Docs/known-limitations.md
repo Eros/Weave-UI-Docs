@@ -7,7 +7,7 @@ want the evidence behind a point, it's in the development repository's decision 
 
 - **The minimum is Unity 6000.3.** The package's EditMode tests pass on 6000.3.30f1, 6000.4.0f1 and 6000.7.1f1
   (Windows, Mono editor). The Basic Menu, Settings Menu and Shop samples were also clicked through in players built with
-  High managed stripping: Mono on 6000.3 and 6000.7, IL2CPP on 6000.4. Versions in between haven't been run.
+  High managed stripping: Mono on 6000.3 and 6000.7, IL2CPP on 6000.4 and 6000.7. Versions in between haven't been run.
 - **6000.0-6000.2 aren't supported.** This comes from reading Unity's C# source (UnityCsReference), not from running
   those editors. What it showed:
 

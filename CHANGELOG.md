@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.2.0-exp.1] - 2026-12-31
+## [0.2.0] - 2026-12-31
 
 - **Controls:** `RadialProgress`, `Stepper`, `IntegerField`, `FloatField`, `ColorPicker`, `Typewriter`, `Toasts`,
   `InputPrompt` (with `InputGlyphs` device detection and `InputGlyphSet` assets) and `WeaveContextMenu`, with
@@ -28,6 +28,8 @@
   - `ScreenHost` follows the selected locale's direction (`FollowLocaleDirection`).
 - **Changed:** `Ui.Row()` adds the `flex-row` class instead of an inline `flex-direction`, so it can mirror. It needs
   the utility classes, which the default theme includes.
+- **Changed:** the handler attributes (`[OnClick]` and the others) derive from `Attribute` instead of Unity's
+  `PreserveAttribute`. The generated `link.xml` keeps the methods they mark, so handlers need no changes.
 - **Fixed:**
   - `change` handlers on a control whose binding has a converter fired when the binding wrote the value, and could miss
     the player's change.
