@@ -412,13 +412,15 @@ swatch and a hex field. It binds two-way like any field.
 | Attribute | Values | Description |
 |---|---|---|
 | `label` | Text | The field label |
-| `value` | A colour (`#rrggbb`) | The colour |
+| `value` | A colour (`#rrggbb` or `#rrggbbaa`) | The colour |
+| `show-alpha` | `true`, `false` (default) | Shows a bar for editing alpha |
 | `change` | Method name | Called with the new `Color` |
 | `variant`, `size`, `skin` | | See [Common attributes](#common-attributes) |
 
-The picker keeps the value's alpha but has no alpha control. `SetHsv(h, s, v)` sets the colour from hue, saturation and
-brightness (0 to 1). Classes: `colorpicker`, `colorpicker__sv`, `colorpicker__hue`, `colorpicker__handle`,
-`colorpicker__swatch` and `colorpicker__hex`.
+The picker keeps the value's alpha whether or not the bar is shown, and the hex field also accepts `#rrggbbaa`.
+`SetHsv(h, s, v)` sets the colour from hue, saturation and brightness (0 to 1), and `SetAlpha(alpha)` sets the alpha
+(0 to 1). In C#, `ShowAlpha` shows the bar. Classes: `colorpicker`, `colorpicker__sv`, `colorpicker__hue`,
+`colorpicker__alpha`, `colorpicker__handle`, `colorpicker__swatch` and `colorpicker__hex`.
 
 C#: `Ui.ColorPicker(string label, Color value)`.
 

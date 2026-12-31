@@ -451,9 +451,9 @@ public float FrameCap
   updates.
 - **Mistyped names.** `data-source-path`, `Notify("...")` and `.Bind("...")` names must match the property exactly.
   Prefer `nameof(...)` in C#.
-- **`change` handlers skip a binding's writes, except through a converter.** A `change="Method"` or
+- **`change` handlers skip a binding's writes.** A `change="Method"` or
   `[OnValueChanged]` handler runs when the player (or your code) changes the value, not when a binding writes the
-  model's value into the control. A binding with a converter still fires it. See
+  model's value into the control. This also holds for bindings with converters. See
   [Known limitations](known-limitations.md).
 - **Changing a bound list in place.** `WeaveGrid` refreshes when its `ItemsSource` is set to a different list, or
   when a list that implements `INotifyCollectionChanged` (such as `ObservableCollection<T>`) raises

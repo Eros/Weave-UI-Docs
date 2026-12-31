@@ -33,6 +33,16 @@ var host = ScreenHost.Create();
 host.Screens.Push(new MainMenuScreen(new MainMenuViewModel()));
 ```
 
+To put the host on panel settings you already have, pass them first. Use this to share one asset between hosts, or to
+set a sorting order among uGUI canvases:
+
+```csharp
+var host = ScreenHost.Create(panelSettings, "Pause menu");
+```
+
+The host uses the settings as they are, without copying them, and never destroys them. They need a theme that includes
+Weave UI's styles (see [Panel settings and theme](#panel-settings-and-theme)).
+
 When it wakes, the host:
 
 1. Uses the `UIDocument` on its GameObject (it requires one, so Unity adds it).
@@ -505,6 +515,7 @@ also default `Transition` to `Scale`.
 | Member | Description |
 |---|---|
 | `static Create(string name = "Weave UI")` | Creates a GameObject with a `ScreenHost` (and a `UIDocument`) and returns the host. |
+| `static Create(PanelSettings panelSettings, string name = "Weave UI")` | The same, on panel settings you supply. Throws `ArgumentNullException` if they are null. |
 | `Document` | The `UIDocument` the host draws into. |
 | `Screens` | The `ScreenManager` for the screen stack. |
 | `Theme` | The `ThemeService`: light/dark mode, palette and skin for every screen. |

@@ -65,13 +65,15 @@ way: add them to an element that has the `weave-root` class. `WeavePreviewWindow
 
 ## Design tokens inspector
 
-Selecting a `WeaveTokens` asset shows a short note naming the files it generates and where, two buttons, and then the
+Selecting a `WeaveTokens` asset shows a short note naming the files it generates and where, four buttons, and then the
 token lists.
 
 | Button | What it does |
 |---|---|
 | **Generate USS** | Writes `tokens.uss` (the tokens as custom properties) and `utilities.uss` (the built-in utility classes) into the asset's **Generated Folder**, and logs the folder. Files whose contents haven't changed aren't rewritten |
 | **Import Tailwind theme…** | Asks for a `.css` file and fills the asset from its Tailwind theme variables. See [Importing a Tailwind theme](tailwind-pipeline.md#importing-a-tailwind-theme-into-tokens) |
+| **Import tokens JSON…** | Asks for a `.json` file and fills the asset from it. See [Design tokens JSON](#design-tokens-json) |
+| **Export tokens JSON…** | Saves the asset's tokens as a `.json` file |
 
 The token lists are:
 
@@ -89,6 +91,25 @@ The token lists are:
 | Generated Folder | Where generated USS goes: relative to the asset's folder, or a project path starting with `Assets/` or `Packages/`. Default `Generated` |
 
 See [Styling](styling.md) for how the classes and variables use these values.
+
+### Design tokens JSON
+
+The JSON buttons use the W3C Design Tokens format, which Tokens Studio for Figma, Style Dictionary and similar tools can
+exchange. The top-level groups are `color`, `spacing`, `radius`, `font-size`, `font-weight`, `breakpoint`, `duration` and
+`easing`; common variants such as `colors` and `fontSize` are read too.
+
+- **Importing replaces lists.** Each token list the file has values for is replaced, and the others stay as they are.
+  You can undo an import. Click **Generate USS** afterwards.
+- **Nested groups become dashed names:** `color.red.500` is read as `red-500`. References such as `{color.red.500}` are
+  resolved.
+- **Lengths** can be in `px` or `rem`. `rem` is converted at **Rem Px** (16 by default).
+- **Other token types are skipped,** such as shadows and typography composites. A `cubicBezier` easing becomes the nearest
+  USS keyword.
+- **A file that can't be read changes nothing.** The Console shows the error: the line for broken JSON, or the name of a
+  reference that doesn't exist.
+
+From code, use `DesignTokensJson.Import(json, tokens)` and `DesignTokensJson.Export(tokens)` in the
+`Nerdova.WeaveUI.Editor` namespace.
 
 ### Regenerating styles
 
